@@ -1,0 +1,22 @@
+# Ultralytics-format dataset definition for custom game-object training.
+#
+# This file is a TEMPLATE. GameVision ships without any labeled training
+# data (see training/README.md for why). Point `path` at your own annotated
+# dataset directory (e.g. produced with Roboflow, CVAT, or Label Studio)
+# before running training/train.py.
+
+path: ../data/training_dataset   # root dir containing images/ and labels/
+train: images/train
+val: images/val
+
+# Class indices MUST match the class order used when generating YOLO-format
+# labels. Keep this in sync with configs/game_config.yaml's `classes:` keys.
+names:
+  0: player
+  1: enemy
+  2: projectile
+  3: item
+  4: weapon
+  5: npc
+  6: powerup
+  7: obstacle

@@ -1,0 +1,62 @@
+# GameVision configuration for the bundled demo game.
+#
+# This file is intentionally game-agnostic: to support a new title, copy it,
+# rename the classes to match the new game's objects, and point --config at
+# the new file. No pipeline code needs to change.
+
+game:
+  name: demo_game
+
+classes:
+  player:
+    enabled: true
+    color_bgr: [66, 245, 135]   # green
+  enemy:
+    enabled: true
+    color_bgr: [66, 66, 245]    # red
+  projectile:
+    enabled: true
+    color_bgr: [66, 200, 245]   # amber
+  item:
+    enabled: true
+    color_bgr: [245, 200, 66]   # cyan-ish
+  weapon:
+    enabled: false
+    color_bgr: [200, 66, 245]
+  npc:
+    enabled: false
+    color_bgr: [150, 150, 150]
+  powerup:
+    enabled: true
+    color_bgr: [245, 66, 173]
+  obstacle:
+    enabled: false
+    color_bgr: [120, 120, 245]
+
+detection:
+  model_path: models/yolov8n.pt
+  confidence_threshold: 0.40
+  iou_threshold: 0.50
+  input_resolution: 640
+  device: auto        # auto | cpu | cuda | mps
+
+tracking:
+  algorithm: iou       # iou | bytetrack (adapter, optional dependency)
+  max_age: 30          # frames a track survives without a matching detection
+  min_hits: 3          # detections required before a track is "confirmed"
+  iou_threshold: 0.30  # minimum IoU for a detection<->track match
+  trail_length: 30      # frames of trajectory history kept for visualization
+
+game_state:
+  player_missing_frames_for_game_over: 60
+  static_scene_frames_for_pause: 45
+  state_confirmation_frames: 5
+
+# Optional: regions of interest for OBJECT_ENTERED_REGION / OBJECT_EXITED_REGION events.
+regions:
+  - name: enemy_zone
+    points:
+      - [100, 100]
+      - [800, 100]
+      - [800, 600]
+      - [100, 600]

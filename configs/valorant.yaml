@@ -1,0 +1,79 @@
+# GameVision configuration tuned for Valorant gameplay footage.
+#
+# IMPORTANT: this config is set up two different ways depending on which
+# model you're using -- read both notes below before running.
+
+game:
+  name: valorant
+
+# ---------------------------------------------------------------------------
+# CLASSES
+# ---------------------------------------------------------------------------
+# Option A (default below): using the stock COCO-pretrained model
+# (models/yolov8n.pt with no custom training). That model only knows COCO's
+# own class names -- it has never seen "enemy" or "player" as a label, only
+# "person". Enabling "player"/"enemy" here would silently match nothing.
+# So for a first pass with the stock model, only "person" is enabled.
+#
+# Option B: once you've fine-tuned a custom model on annotated Valorant
+# frames (see training/README.md), your model will output whatever class
+# names you used when annotating -- switch this section to match those
+# names instead (e.g. "enemy", "teammate"), and disable "person".
+classes:
+  person:
+    enabled: true
+    color_bgr: [66, 245, 135]
+  # enemy:            # uncomment once using a custom-trained model
+  #   enabled: true
+  #   color_bgr: [66, 66, 245]
+  # teammate:
+  #   enabled: false
+  #   color_bgr: [245, 200, 66]
+
+detection:
+  model_path: models/yolov8n.pt
+  confidence_threshold: 0.35   # slightly lower than default: on-screen operators are often partially occluded or small
+  iou_threshold: 0.50
+  input_resolution: 640
+  device: auto
+
+# Enemies peek corners and disappear in well under a second, so tracking
+# needs to confirm and expire much faster than the smooth-motion demo
+# defaults.
+tracking:
+  algorithm: iou
+  max_age: 12          # ~0.4s at 30fps -- don't keep a track alive long after it vanishes
+  min_hits: 2           # confirm quickly; a 3-frame minimum can miss short peeks entirely
+  iou_threshold: 0.25    # fast, erratic motion means less frame-to-frame box overlap
+  trail_length: 20
+
+game_state:
+  player_missing_frames_for_game_over: 90
+  static_scene_frames_for_pause: 60
+  state_confirmation_frames: 4
+
+# ---------------------------------------------------------------------------
+# HUD MASKING
+# ---------------------------------------------------------------------------
+# Valorant's HUD (minimap, team rosters, timer, ability/ammo bar) sits in
+# fixed screen regions and can otherwise waste detector capacity or trigger
+# false-positive detections. Boxes are fractions of frame width/height
+# (0.0-1.0), so this works at any recording resolution. These starting
+# values were eyeballed from a 1920x1080 clip -- run with --debug to see
+# the mask boundaries drawn in red on the output video, and adjust the
+# numbers below until they cleanly cover your HUD without cutting into the
+# actual play area.
+preprocessing:
+  hud_mask:
+    enabled: true
+    regions:
+      - name: top_hud_strip        # round timer + both teams' avatar rows
+        box: [0.0, 0.0, 1.0, 0.10]
+      - name: top_right_killfeed   # kill feed + right-side roster/weapon icons that extend lower
+        box: [0.72, 0.0, 1.0, 0.20]
+      - name: minimap
+        box: [0.0, 0.0, 0.19, 0.34]
+      - name: bottom_hud_strip     # currency, abilities, weapon + ammo bar
+        box: [0.0, 0.82, 1.0, 1.0]
+
+regions: []
